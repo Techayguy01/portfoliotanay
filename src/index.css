@@ -1,0 +1,152 @@
+@import url('https://fonts.googleapis.com/css2?family=VT323&family=Share+Tech+Mono&family=Press+Start+2P&display=swap');
+@import "tailwindcss";
+
+/* ============================================================
+   THEME TOKENS
+   Define named colors so all Nokia screen overrides can be
+   expressed as Tailwind utilities instead of !important hacks.
+   ============================================================ */
+@theme {
+  --font-mono: 'VT323', 'Share Tech Mono', monospace;
+  --font-pixel: 'Press Start 2P', monospace;
+  --font-tech: 'Share Tech Mono', monospace;
+
+  /* Nokia screen palette — actual display colours */
+  --color-nokia-light:   #94a57e;   /* LCD lit background  */
+  --color-nokia-dim:     #70805a;   /* LCD backlight-off   */
+  --color-nokia-dark:    #1a1c16;   /* Ink / bezel dark    */
+  --color-nokia-text:    #94a57e;   /* Text on dark bezel  */
+
+  /* Cyber / neon accent */
+  --color-neon-green:    #4ade80;
+  --color-neon-glow:     #86efac;
+}
+
+/* ============================================================
+   BASE — global resets & focus-visible ring
+   ============================================================ */
+@layer base {
+  *,
+  *::before,
+  *::after {
+    box-sizing: border-box;
+  }
+
+  /* Accessible focus ring on interactive elements */
+  :focus-visible {
+    outline: 2px solid #4ade80;
+    outline-offset: 2px;
+  }
+
+  /* Smooth scroll only when user hasn't opted out */
+  @media (prefers-reduced-motion: no-preference) {
+    html {
+      scroll-behavior: smooth;
+    }
+  }
+}
+
+/* ============================================================
+   NOKIA SCREEN COLOUR OVERRIDES
+   These intentionally remap Tailwind arbitrary-value classes
+   that are hard-coded in JSX to the themed Nokia palette.
+   Use CSS custom properties to avoid !important.
+   ============================================================ */
+
+/* LCD background shades — re-mapped via theme */
+.bg-\[\#c2d1b2\] { background-color: var(--color-nokia-light); }
+.bg-\[\#8a9a7a\]  { background-color: var(--color-nokia-dim); }
+
+/* Ink colour */
+.text-\[\#0f380f\]   { color: var(--color-nokia-dark); }
+.bg-\[\#0f380f\]     { background-color: var(--color-nokia-dark); }
+
+/* Ink border shades */
+.border-\[\#0f380f\]      { border-color: var(--color-nokia-dark); }
+.border-\[\#0f380f\]\/15  { border-color: color-mix(in srgb, var(--color-nokia-dark) 15%, transparent); }
+.border-\[\#0f380f\]\/20  { border-color: color-mix(in srgb, var(--color-nokia-dark) 20%, transparent); }
+.border-\[\#0f380f\]\/30  { border-color: color-mix(in srgb, var(--color-nokia-dark) 30%, transparent); }
+.border-\[\#0f380f\]\/50  { border-color: color-mix(in srgb, var(--color-nokia-dark) 50%, transparent); }
+
+/* Ink background tints */
+.bg-\[\#0f380f\]\/5   { background-color: color-mix(in srgb, var(--color-nokia-dark) 5%,  transparent); }
+.bg-\[\#0f380f\]\/8   { background-color: color-mix(in srgb, var(--color-nokia-dark) 8%,  transparent); }
+.bg-\[\#0f380f\]\/10  { background-color: color-mix(in srgb, var(--color-nokia-dark) 10%, transparent); }
+.bg-\[\#0f380f\]\/12  { background-color: color-mix(in srgb, var(--color-nokia-dark) 12%, transparent); }
+.bg-\[\#0f380f\]\/15  { background-color: color-mix(in srgb, var(--color-nokia-dark) 15%, transparent); }
+
+/* LCD text on bezel */
+.text-\[\#c2d1b2\]    { color: var(--color-nokia-light); }
+
+/* Hover states */
+.hover\:bg-\[\#0f380f\]\/10:hover { background-color: color-mix(in srgb, var(--color-nokia-dark) 10%, transparent); }
+.hover\:bg-\[\#0f380f\]\/90:hover { background-color: color-mix(in srgb, var(--color-nokia-dark) 90%, transparent); }
+
+/* ============================================================
+   RETRO SCREEN FX
+   ============================================================ */
+
+/* Subtle flicker (reduced-motion aware) */
+@keyframes flicker {
+  0%   { opacity: 0.98; }
+  50%  { opacity: 1;    }
+  100% { opacity: 0.99; }
+}
+
+@keyframes powerOn {
+  0%   { transform: scaleY(0.01) scaleX(0); filter: brightness(3); }
+  40%  { transform: scaleY(0.01) scaleX(1); filter: brightness(2); }
+  100% { transform: scaleY(1)    scaleX(1); filter: brightness(1); }
+}
+
+.lcd-glow {
+  box-shadow: inset 0 0 20px rgba(0, 0, 0, 0.15);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .screen-container { animation: flicker 0.15s infinite; }
+  .power-on-anim    { animation: powerOn 0.6s cubic-bezier(0.19, 1, 0.22, 1) forwards; }
+}
+
+/* Authentic Nokia scanlines */
+.scanlines {
+  background: linear-gradient(
+    rgba(0, 0, 0, 0.05) 50%,
+    rgba(0, 0, 0, 0)    50%
+  );
+  background-size: 100% 4px;
+}
+
+/* Blinking cursor */
+@keyframes blink {
+  0%,  49% { opacity: 1; }
+  50%, 100% { opacity: 0; }
+}
+.blink-cursor { animation: blink 1s infinite; }
+
+/* ============================================================
+   SCROLL UTILITIES
+   ============================================================ */
+
+/* Hide scrollbar (Nokia LCD viewport) */
+.no-scrollbar::-webkit-scrollbar { display: none; }
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+/* Thin, themed scrollbar for main Nokia content pane */
+.nokia-scroll {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(26, 28, 22, 0.35) transparent;
+  overscroll-behavior: contain;
+}
+.nokia-scroll::-webkit-scrollbar        { width: 4px; }
+.nokia-scroll::-webkit-scrollbar-track  { background: transparent; }
+.nokia-scroll::-webkit-scrollbar-thumb  {
+  background: rgba(26, 28, 22, 0.28);
+  border-radius: 999px;
+}
+.nokia-scroll::-webkit-scrollbar-thumb:hover {
+  background: rgba(26, 28, 22, 0.45);
+}
